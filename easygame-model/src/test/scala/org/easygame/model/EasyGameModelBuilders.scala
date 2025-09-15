@@ -1,50 +1,17 @@
 package org.easygame.model
 
-import org.easygame.model.animations.SpatialAnimations
-import org.easygame.model.fonts.FontDef
-import org.easygame.model.light._
-import org.easygame.view.Scene
-import org.easygame.view.ViewPort
-import org.easygame.view._
+import game.model.AnyValue
+import org.easygame.model.feedback.ReturnProperties
+import org.easygame.view.*
+import org.easygame.view.ui.*
 
 object EasyGameModelBuilders:
-  def displayMode(width: Int = 1920, height: Int = 1024, bitDepth: Int = 32, refreshRate: Int = 60, isRetina: Boolean = false) =
-    DisplayMode(width, height, bitDepth, refreshRate, isRetina)
-
-  def viewPort(
-      id: String = "view-port-id",
-      camera: Camera = normalCamera(),
-      scene: Scene = scene(),
-      color: Boolean = true,
-      depth: Boolean = true,
-      stencil: Boolean = true
-  ) = ViewPort(
-    id,
-    camera,
-    scene,
-    color,
-    depth,
-    stencil
-  )
-
-  def scene(
-      id: String = "scene-id",
-      lights: Seq[Light] = Nil,
-      objects: Seq[ModelIdentifiable] = Nil,
-      animations: SpatialAnimations = SpatialAnimations.Empty
-  ) = Scene(
-    id,
-    lights,
-    objects,
-    animations
-  )
-
   def normalCamera(
       name: String = "cam-name",
       width: Int = 1024,
       height: Int = 768,
       frustumPerspective: FrustumPerspective = frustumPerspective(),
-      location: Vector3f = vector3f(),
+      location: Vector3d = vector3d(),
       lookAt: LookAt = lookAt()
   ) = NormalCamera(
     name,
@@ -67,132 +34,99 @@ object EasyGameModelBuilders:
     far
   )
 
-  def vector3f(x: Float = 1, y: Float = 2, z: Float = 3)                       = Vector3f(x, y, z)
-  def lookAt(pos: Vector3f = vector3f(), worldUpVector: Vector3f = vector3f()) = LookAt(pos, worldUpVector)
+  def vector3d(x: Double = 1, y: Double = 2, z: Double = 3)                    = Vector3d(x, y, z)
+  def lookAt(pos: Vector3d = vector3d(), worldUpVector: Vector3d = vector3d()) = LookAt(pos, worldUpVector)
 
-  def directionalLight(
-      id: String = "light-id",
-      color: ColorRGBA = colorRGBA(),
-      direction: Vector3f = vector3f()
-  ) = DirectionalLight(
-    id,
-    color,
-    direction
-  )
   def colorRGBA(r: Float = 1, g: Float = 1, b: Float = 1, a: Float = 1) = ColorRGBA(r, g, b, a)
 
-  def mv(
-      id: String = "spatial-id",
-      modelName: String = "model-name",
-      parents: Seq[String] = Nil,
-      onRenderLocalTranslation: Vector3f = Vector3f.Zero,
-      localTranslation: Option[Vector3f] = None,
-      onRenderLocalRotation: Vector3f = Vector3f.Zero,
-      localRotation: Option[Vector3f] = None,
-      onRenderLocalScale: Vector3f = Vector3f.One,
-      localScale: Option[Vector3f] = None,
-      onRenderPaint: Option[Paint] = None,
-      animationName: Option[String] = None,
-      rotate: Option[Vector3f] = None,
-      userData: Seq[UserData[?]] = Nil
-  ) = MV(
+  def sceneInstance(
+      id: String = "scene-instance-test-id",
+      sceneName: String = "test-scene-name",
+      props: List[MiProp] = Nil,
+      createProps: List[MiProp] = Nil,
+      children: Seq[ModelIdentifiable] = Nil,
+      createIfNotInScene: Boolean = true,
+      leaveInSceneAfterRemoval: Boolean = false,
+      warnIfNodeNotFound: Boolean = true,
+      userData: Any = null,
+      returnProperties: List[ReturnProperties] = Nil,
+      usePool: Boolean = false
+  ) = SceneInstance(
     id,
-    modelName,
-    onRenderLocalTranslation,
-    localTranslation,
-    onRenderLocalRotation,
-    localRotation,
-    onRenderLocalScale,
-    localScale,
-    parents,
-    onRenderPaint,
-    animationName,
-    rotate,
-    userData
-  )
-  def textMV(
-      id: String = "text-id",
-      text: String = "test-text",
-      fontName: String = FontDef.Default.name,
-      size: Float = 1,
-      parents: Seq[String] = Nil,
-      localTranslation: Option[Vector3f] = None,
-      localRotation: Option[Vector3f] = None,
-      localScale: Option[Vector3f] = None
-  ) = TextMV(
-    id,
-    text,
-    fontName,
-    size,
-    parents,
-    localTranslation,
-    localRotation,
-    localScale
+    sceneName,
+    props,
+    createProps,
+    children: Seq[ModelIdentifiable],
+    createIfNotInScene,
+    leaveInSceneAfterRemoval,
+    warnIfNodeNotFound,
+    userData,
+    returnProperties,
+    usePool
   )
 
   def gmv(
       id: String = "gmv-1",
       mesh: Mesh = quad(),
-      material: Material = material(),
-      onRenderLocalTranslation: Vector3f = Vector3f.Zero,
-      localTranslation: Option[Vector3f] = None,
-      onRenderLocalRotation: Vector3f = Vector3f.Zero,
-      localRotation: Option[Vector3f] = None,
-      onRenderLocalScale: Vector3f = Vector3f.Zero,
-      localScale: Option[Vector3f] = None,
-      rotate: Option[Vector3f] = None,
-      parents: Seq[String] = Nil,
-      userData: Seq[UserData[?]] = Nil
+      props: List[MiProp] = Nil,
+      createProps: List[MiProp] = Nil
   ) = GMV(
     id,
     mesh,
-    material,
-    onRenderLocalTranslation,
-    localTranslation,
-    onRenderLocalRotation,
-    localRotation,
-    onRenderLocalScale,
-    localScale,
-    rotate,
-    parents,
-    userData
+    props,
+    createProps
   )
+
   def quad(width: Float = 1f, height: Float = 2f) = Quad(width, height)
 
   def material(
-      path: String = "Common/MatDefs/Light/PBRLighting.j3md",
-      colors: Seq[NamedColor] = Nil,
-      texture: Seq[Texture] = Nil,
-      additionalRenderState: Option[AdditionalRenderState] = None,
-      booleans: Seq[(String, Boolean)] = Nil, // used by jmonkey , i.e. ("UseMaterialColors",true)
-      floats: Seq[(String, Float)] = Nil      // used by jmonkey , i.e. ("Shininess", 64f)
+      color: ColorRGBA = ColorRGBA.White
   ) = Material(
-    path,
-    colors,
-    texture,
-    additionalRenderState,
-    booleans,
-    floats
+    color
   )
 
-  def node(
-      id: String = "node-1",
-      localTranslation: Option[Vector3f] = None,
-      localRotation: Option[Vector3f] = None,
-      localScale: Option[Vector3f] = None,
-      parents: Seq[String] = Nil,
-      onRenderPaint: Option[Paint] = None,
-      rotate: Option[Vector3f] = None,
+  def existingNode(
+      id: String = "existing-node",
+      props: List[MiProp] = Nil,
+      createProps: List[MiProp] = Nil,
       children: Seq[ModelIdentifiable] = Nil,
-      userData: Seq[UserData[?]] = Nil
-  ) = Node(
-    id,
-    localTranslation,
-    localRotation,
-    localScale,
-    parents,
-    onRenderPaint,
-    rotate,
+      warnIfNodeNotFound: Boolean = false
+  ) =
+    ExistingNode(id, props, createProps, children, warnIfNodeNotFound)
+
+  def colorPicker(id: String = "color-picker-id", color: ColorRGBA = ColorRGBA.Black, disabled: Boolean = false) = ColorPicker(id, color, disabled)
+
+  def model(
+      name: String = "test-model",
+      position: Vector3d = Vector3d.Zero,
+      rotation: Vector3d = Vector3d.Zero,
+      scale: Vector3d = Vector3d.One,
+      size: Option[Vector3d] = Some(Vector3d.One),
+      children: Seq[Model] = Nil,
+      meta: Map[String, AnyValue[?]] = Map.empty
+  ) = Model(
+    name,
+    position,
+    rotation,
+    scale,
+    size,
     children,
-    userData
+    meta
+  )
+  def hitBox[M](
+      position: Vector3d = Vector3d.Zero,
+      rotation: Vector3d = Vector3d.Zero,
+      size: Vector3d = Vector3d.One, // relative to position
+      model: M = "model"
+  ) = HitBox(
+    position,
+    rotation,
+    size,
+    model
+  )
+
+  def textureDef(
+      resource: String = "texture-resource"
+  ) = TextureDef(
+    resource: String
   )

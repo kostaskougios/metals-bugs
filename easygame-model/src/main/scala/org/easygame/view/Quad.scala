@@ -1,3 +1,3 @@
 package org.easygame.view
 
-final case class Quad(width: Float, height: Float) extends Mesh
+final case class Quad(width: Double, height: Double) extends Mesh

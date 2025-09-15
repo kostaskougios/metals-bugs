@@ -1,6 +1,6 @@
 package org.easygame.model
 
-import org.easygame.maths.MathExt._
+import org.easygame.maths.MathExt.*
 
 trait Camera:
   def name: String
@@ -12,7 +12,7 @@ case class NormalCamera(
     width: Int,
     height: Int,
     frustumPerspective: FrustumPerspective,
-    location: Vector3f,
+    location: Vector3d,
     lookAt: LookAt
 ) extends Camera
 
@@ -32,13 +32,13 @@ case class FrustumPerspective(
     far: Float
 )
 
-case class LookAt(pos: Vector3f, worldUpVector: Vector3f)
+case class LookAt(pos: Vector3d, worldUpVector: Vector3d)
 object LookAt:
-  def byAngle(x0: Float, y0: Float, z0: Float, r: Float, th: Float, worldUpVector: Vector3f = Vector3f.UnitZ): LookAt =
-    val pos = Vector3f(
-      x0 + r * cos(th),
-      y0 + r * sin(th),
-      0
+  def byAngle(x0: Double, z0: Double, r: Double, th: Double, worldUpVector: Vector3d = Vector3d.UnitY): LookAt =
+    val pos = Vector3d(
+      x0 + r * sin(th),
+      0,
+      z0 + r * cos(th)
     )
     LookAt(pos, worldUpVector)
 
@@ -47,8 +47,8 @@ object Camera:
       name: String,
       width: Int,
       height: Int,
-      location: Vector3f = Vector3f(0f, 0f, 10f),
-      lookAt: LookAt = LookAt(Vector3f(0f, 0f, 0f), Vector3f.UnitZ)
+      location: Vector3d = Vector3d(0, 0, 10),
+      lookAt: LookAt = LookAt(Vector3d(0, 0, 0), Vector3d.UnitZ)
   ) =
     NormalCamera(
       name,

@@ -1,6 +1,6 @@
 package world.serializing
 
-import world.model._
+import world.model.*
 
 case class SerializedMap(maxX: Int, maxY: Int, hexes: Seq[SerializedHex])
 

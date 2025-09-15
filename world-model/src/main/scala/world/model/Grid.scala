@@ -1,26 +1,31 @@
 package world.model
 
-import org.easygame.model.Vector3f
+import org.easygame.model.Vector3d
+import world.model.Grid.*
 
-class Grid:
-  private val dx = 2f * 3f / 4f + 0.2f
-  private val dy = 2f
+object Grid:
+  val MetersPerHex = 16d
+  val Dx           = MetersPerHex * (2d * 3d / 4d + 0.2d)
+  val Dy           = 4d  // the height of each hex. Note hexes have their center at the bottom
+  val HalfDy       = Dy / 2
+  val Dz           = 3 * MetersPerHex / 2
+  val HexRenderDy  = -Dy // models center is at the bottom, we need to render them so that the top touches anything that sits on the hex
 
-  def maxView: Int                       = 40
-  def mapToWorldX(x: Int, y: Int): Float = x * dx + ((dx / 2) * (y % 2)) - maxView / 2
-  def mapToWorldY(y: Int): Float         = y * (3f * dy) / 4 - maxView / 2 - 6
-  def mapToWorldZ(z: Int): Float         = z.toFloat / 2f
+  // NOTE: mapToWorld returns the center position. worldToMap has to adjust calculations so that the center is taken into account
 
-  def mapToWorld(c: Coords): Vector3f = Vector3f(mapToWorldX(c.x, c.y), mapToWorldY(c.y), mapToWorldZ(c.z))
+  def mapToWorldX(x: Int, z: Int): Double = x * Dx + ((Dx / 2) * (z % 2))
+  def mapToWorldY(y: Int): Double         = Dy * y
+  def mapToWorldZ(z: Int): Double         = z * Dz
 
-  def worldToMapX(drawX: Float): Int = (drawX / dx).toInt
-  def worldToMapY(drawY: Float): Int = (4f * drawY / (3f * dy)).toInt
+  def worldToMapX(drawX: Double, drawZ: Double): Int =
+    val z = worldToMapZ(drawZ)
+    ((drawX + Dx / 2 - (Dx / 2) * (z % 2)) / Dx).toInt
 
-  def mapViewForCamera(location: Vector3f, maxView: Int): (Int, Int) =
-    val l    = location.addXY(-14, -5)
-    val posX = worldToMapX(l.x)
-    val posY = worldToMapY(l.y)
-    (posX + maxView / 2, posY + maxView / 2)
+  def worldToMapY(drawY: Double): Int =
+    (if drawY >= 0 then drawY / Dy else drawY / Dy - 1).toInt
 
-trait GridBeans:
-  lazy val grid = new Grid
+  def worldToMapZ(drawZ: Double): Int = ((drawZ + Dz / 2) / Dz).toInt
+
+extension (v: Vector3d)
+  def toCoords: Coords     = Coords(worldToMapX(v.x, v.z), worldToMapY(v.y), worldToMapZ(v.z))
+  def toCoordsXZ: CoordsXZ = CoordsXZ(worldToMapX(v.x, v.z), worldToMapZ(v.z))

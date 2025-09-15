@@ -1,56 +1,60 @@
 package world.model
 
-import org.easygame.maths.MathExt.HalfPi
+import game.collections.Cache3D
+import game.collections.avg
+import game.model.Id
+import org.easygame.maths.MathExt.max
+import org.easygame.maths.MathExt.min
+import org.easygame.model.Vector3d
 
-case class Coords(x: Int, y: Int, z: Int):
-  def toXY: CoordsXY  = CoordsXY(x, y)
-  def downZ: Coords   = copy(z = z - 1)
-  def upZ: Coords     = copy(z = z + 1)
-  def toHumanReadable = s"($x,$y,$z)"
+case class Coords private (x: Int, y: Int, z: Int) extends IsXZCoord with Id[Coords, Coords]:
+  override def id: Coords = this
 
-case class CoordsXY(x: Int, y: Int):
-  def incX: CoordsXY       = CoordsXY(x + 1, y)
-  def decX: CoordsXY       = CoordsXY(x - 1, y)
-  def andZ(z: Int): Coords = Coords(x, y, z)
+  val toXZ: CoordsXZ = CoordsXZ(x, z)
 
-  /** @return
-    *   all nearby coordinates for this hex
-    */
-  def nearby: NearBy =
-    val cy = y % 2
-    NearBy(
-      CoordsXY(x - 1 + cy, y - 1),
-      CoordsXY(x + cy, y - 1),
-      CoordsXY(x - 1, y),
-      CoordsXY(x + 1, y),
-      CoordsXY(x - 1 + cy, y + 1),
-      CoordsXY(x + cy, y + 1)
+  def +(c: Coords): Coords            = Coords.apply(x + c.x, y + c.y, z + c.z)
+  def -(c: Coords): Coords            = Coords.apply(x - c.x, y - c.y, z - c.z)
+  def addXZ(dx: Int, dz: Int): Coords = Coords.apply(x = x + dx, y, z = z + dz)
+  def withY(y: Int): Coords           = Coords.apply(x, y, z)
+  def withX(x: Int): Coords           = Coords.apply(x, y, z)
+  def withZ(z: Int): Coords           = Coords.apply(x, y, z)
+
+  def downY: Coords       = withY(y - 1)
+  def upY: Coords         = withY(y + 1)
+  def mapToWorldX: Double = Grid.mapToWorldX(x, z)
+  def mapToWorldY: Double = Grid.mapToWorldY(y)
+  def mapToWorldZ: Double = Grid.mapToWorldZ(z)
+
+  val toWorldXYZ: Vector3d =
+    val xp = Grid.mapToWorldX(x, z)
+    val yp = Grid.mapToWorldY(y)
+    val zp = Grid.mapToWorldZ(z)
+    Vector3d(xp, yp, zp)
+
+  def isWithinMap(map: Map3D): Boolean                         = map.isWithinMap(x, z)
+  def coordsForBox(endCoords: Coords, map: Map3D): Set[Coords] = (for
+    x <- min(x, endCoords.x) to max(x, endCoords.x)
+    z <- min(z, endCoords.z) to max(z, endCoords.z)
+  yield map(x, z).values.map(_.coords)).flatten.toSet
+
+  def toTuple: (Int, Int, Int) = (x, y, z)
+  def toSummaryString: String  = s"($x,$y,$z)"
+
+object Coords:
+  private val cache = Cache3D[Coords](1000, 1000, 40, 20): (x, y, z) =>
+    new Coords(x, y, z)
+
+  val Zero = Coords(0, 0, 0)
+
+  def apply(x: Int, y: Int, z: Int): Coords =
+    if x >= 0 && z >= 0 then cache(x, y, z) else new Coords(x, y, z)
+
+  def center(coords: Seq[Coords]): Coords =
+    Coords(
+      coords.map(_.x).avg,
+      coords.map(_.y).avg,
+      coords.map(_.z).avg
     )
 
-  def facingFor(to: CoordsXY): Facing =
-    val n = nearby
-    if to == n.sw then Facing.SW
-    else if to == n.se then Facing.SE
-    else if to == n.e then Facing.E
-    else if to == n.w then Facing.W
-    else if to == n.ne then Facing.NE
-    else if to == n.nw then Facing.NW
-    else throw new IllegalArgumentException(s"not nearby, this=$this , to=$to")
-
-case class NearBy(
-    sw: CoordsXY,
-    se: CoordsXY,
-    w: CoordsXY,
-    e: CoordsXY,
-    nw: CoordsXY,
-    ne: CoordsXY
-):
-  def toSeq: Seq[CoordsXY]         = Seq(nw, ne, w, e, sw, se)
-  def rotation(c: CoordsXY): Float =
-    if c == e then HalfPi
-    else if c == w then -HalfPi
-    else if c == se then HalfPi / 3
-    else if c == sw then -HalfPi / 3
-    else if c == ne then -HalfPi / 3
-    else if c == nw then HalfPi / 3
-    else 0f
+  given Conversion[(Int, Int, Int), Coords] with
+    def apply(tuple: (Int, Int, Int)): Coords = Coords(tuple._1, tuple._2, tuple._3)

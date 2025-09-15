@@ -2,7 +2,7 @@ package game.collections
 
 import game.fibers.FiberExecutor.fiberExecutor
 import org.scalatest.funsuite.AnyFunSuiteLike
-import org.scalatest.matchers.should.Matchers._
+import org.scalatest.matchers.should.Matchers.*
 
 class ProducerConsumerIteratorTest extends AnyFunSuiteLike:
   test("iterates"):

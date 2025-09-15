@@ -1,43 +1,64 @@
 package world.model
 
-import org.easygame.model.UserDataKey
+import game.model.Id
+import org.easygame.model.HitBox
+import org.easygame.model.Vector3d
+import world.model.Grid.HalfDy
+import world.model.WeatherModifications.Snow
 
-sealed trait Hex:
-  def spatialName: String
-  def isSameTypeAs(h: Hex): Boolean
-  def isWater: Boolean
+final case class Hex(
+    coords: Coords,
+    hexDef: HexDef,
+    objectsOnTop: List[SurfaceObject] = Nil,
+    weatherModifications: WeatherModifications = WeatherModifications.None,
+    impassable: Boolean = false
+) extends Id[Coords, Hex]:
+  export hexDef.icon
+  override def id       = coords
+  def modelName: String =
+    weatherModifications match
+      case WeatherModifications.None => hexDef.modelName
+      case WeatherModifications.Snow => "snow"
 
-case class Grass() extends Hex:
-  override def spatialName                   = "grass"
-  override def isSameTypeAs(h: Hex): Boolean = h match
-    case _: Grass => true
-    case _        => false
+  def isSameTypeAs(h: Hex): Boolean           = hexDef.isSameTypeAs(h.hexDef)
+  def isWater: Boolean                        = hexDef.isWater
+  def isUndefined: Boolean                    = hexDef.isUndefined
+  def isGrass: Boolean                        = hexDef.isGrass
+  def isMud: Boolean                          = hexDef.isMud
+  // 1.0 for grass, 2.0 for mud etc
+  def moveCost: Double                        = if impassable then Double.NaN else hexDef.moveCost * weatherModifications.moveCostMultiplier
+  def addObjectOnTop(so: SurfaceObject): Hex  = copy(objectsOnTop = objectsOnTop :+ so)
+  def withObjectOnTop(so: SurfaceObject): Hex = copy(objectsOnTop = List(so))
 
-  override def isWater = false
+  def withCoords(coords: Coords): Hex                        = copy(coords = coords)
+  def withHexDef(hd: HexDef): Hex                            = copy(hexDef = hd)
+  def withWeatherModification(wm: WeatherModifications): Hex = copy(weatherModifications = wm)
+  def withSnow: Hex                                          = withWeatherModification(WeatherModifications.Snow)
+  def isSnow: Boolean                                        = weatherModifications == Snow
+  def withImpassable(i: Boolean): Hex                        = copy(impassable = i)
 
-case class Mud() extends Hex:
-  override def spatialName                   = "mud"
-  override def isSameTypeAs(h: Hex): Boolean = h match
-    case _: Mud => true
-    case _      => false
-  override def isWater                       = false
+  lazy val position: Vector3d =
+    val xp = Grid.mapToWorldX(coords.x, coords.z)
+    val yp = Grid.mapToWorldY(coords.y)
+    val zp = Grid.mapToWorldZ(coords.z)
+    Vector3d(xp, yp, zp)
 
-case class Water() extends Hex:
-  override def spatialName                   = "water"
-  override def isSameTypeAs(h: Hex): Boolean = h match
-    case _: Water => true
-    case _        => false
-  override def isWater                       = true
+  lazy val toHitBoxes: List[HitBox[Id[?, ?]]] = {
+    // hexes center is at the bottom center of the model, hitbox center is at the center of the box, so we need to adjust
+    // Note: x&z are aligned
+    HitBox(position.addY(-HalfDy), Vector3d.Zero, hexDef.hitBoxSz, this) :: toObjectsOnTopHitBoxes
+  }
 
-case object Undefined extends Hex:
-  override def spatialName                   = "undefined"
-  override def isSameTypeAs(h: Hex): Boolean = h eq this
-  override def isWater                       = false
+  def toObjectsOnTopHitBoxes: List[HitBox[Id[?, ?]]] =
+    objectsOnTop.flatMap: o =>
+      o.hitBoxModels.map: m =>
+        val sz = m.size.get
+        HitBox(position.addY(-HalfDy) + m.position.positionRotated(o.rotation), o.rotation + m.rotation, sz, o)
 
-case object WorldEdge extends Hex:
-  override def spatialName                   = "world-edge"
-  override def isSameTypeAs(h: Hex): Boolean = h eq this
-  override def isWater                       = false
-
+  def toSummaryString: String = s"Hex(${hexDef.name},${coords.toSummaryString})"
 object Hex:
-  val SpatialKey = UserDataKey[HexInfo]("hex")
+  def water(coords: Coords) = Hex(coords, HexDef.Water)
+  def grass(coords: Coords) = Hex(coords, HexDef.Grass)
+  def mud(coords: Coords)   = Hex(coords, HexDef.Mud)
+  val Undefined             = Hex(Coords.Zero, HexDef.Undefined)
+  val WorldEdge             = Hex(Coords.Zero, HexDef.WorldEdge)

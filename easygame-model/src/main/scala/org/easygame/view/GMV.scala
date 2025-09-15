@@ -1,29 +1,25 @@
 package org.easygame.view
 
-import org.easygame.model.Material
-import org.easygame.model.UserData
-import org.easygame.model.Vector3f
-import org.easygame.view.ModelView._
-
+/** Geometry model-view
+  */
 final case class GMV(
     id: String,
     mesh: Mesh,
-    material: Material,
-    onRenderLocalTranslation: Vector3f = Vector3f.Zero,
-    localTranslation: Option[Vector3f] = None,
-    onRenderLocalRotation: Vector3f = Vector3f.Zero,
-    localRotation: Option[Vector3f] = None,
-    onRenderLocalScale: Vector3f = Vector3f.One,
-    localScale: Option[Vector3f] = None,
-    rotate: Option[Vector3f] = None,
-    override val parents: Seq[String] = Nil,
-    userData: Seq[UserData[?]] = Nil
-) extends ModelIdentifiable
-    with SceneLocation
-    with LocalRotation
-    with LocalScale
-    with Rotated
-    with UserDataProvider
-    with OnRenderSceneLocation
-    with OnRenderLocalRotation
-    with OnRenderLocalScale
+    props: List[MiProp] = Nil,
+    createProps: List[MiProp] = Nil,
+    override val children: Seq[ModelIdentifiable] = Nil,
+    override val userData: Any = null
+) extends ModelIdentifiable:
+  // override val props = PositionProp(position) :: RotationProp(rotation) :: ScaleProp(scale) :: MaterialProp(material) :: Nil
+  override def withChildren(children: Seq[ModelIdentifiable]) = copy(children = children)
+  def template(
+      id: String = null,
+      createProps: List[MiProp] = null,
+      props: List[MiProp] = null,
+      children: Seq[ModelIdentifiable] = null
+  ): GMV = copy(
+    id = if id != null then id else this.id,
+    createProps = if createProps != null then createProps ::: this.createProps else this.createProps,
+    props = if props != null then props ::: this.props else this.props,
+    children = if children != null then this.children ++ children else this.children
+  )

@@ -1,6 +1,7 @@
 package game.fibers
 
 import java.util.concurrent.Future
+
 import scala.concurrent.duration.TimeUnit
 
 case class Fiber[A](javaFuture: Future[A]):

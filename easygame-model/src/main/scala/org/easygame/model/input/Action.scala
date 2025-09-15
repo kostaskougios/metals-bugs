@@ -1,5 +1,5 @@
 package org.easygame.model.input
 
-trait Action:
-  def name: String
-  def tpf: Float
+trait Action[A]:
+  def action: A
+  def delta: Double
