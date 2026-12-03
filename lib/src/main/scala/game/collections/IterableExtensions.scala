@@ -7,7 +7,7 @@ extension [A](iter: Iterable[A])
     val m  = mutable.Map.empty[ID, List[A]].withDefault(_ => Nil)
     val it = iter.iterator
     while it.hasNext do
-      val a  = it.next
+      val a  = it.next()
       val id = f(a)
       val l  = m(id)
       m += id -> (a :: l)
@@ -16,7 +16,7 @@ extension [A](iter: Iterable[A])
     val m  = mutable.Map.empty[ID, List[B]].withDefault(_ => Nil)
     val it = iter.iterator
     while it.hasNext do
-      val a  = it.next
+      val a  = it.next()
       val id = f(a)
       val l  = m(id)
       m += id -> (mapper(a) :: l)
