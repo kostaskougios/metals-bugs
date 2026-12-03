@@ -1,4 +1,4 @@
-val scala3Version = "3.7.3"
+val scala3Version = "3.10.1"
 
 ThisBuild / version      := "0.1-SNAPSHOT"
 ThisBuild / organization := "io.github.kostaskougios"
@@ -54,6 +54,14 @@ val commonSettings = Seq(
   // -Duser.dir , set it to the project root so that assets are locatable.
   javaOptions ++= Seq("-Xss32m", s"-Duser.dir=${baseDirectory.value.getParentFile.getAbsolutePath}")
 )
+
+lazy val root = project
+  .in(file("."))
+  .aggregate(
+    lib,
+    `easygame-model`,
+    `world-model`
+  )
 
 lazy val lib = project
   .settings(

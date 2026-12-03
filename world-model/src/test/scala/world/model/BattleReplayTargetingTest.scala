@@ -3,7 +3,6 @@ import scala.language.implicitConversions
 
 import game.AbstractFunSuite
 import org.easygame.model.EasyGameModelBuilders.*
-import org.easygame.model.Vector3d
 import world.model.CommonExamples.Player1
 import world.model.CommonExamples.Player1Ref
 import world.model.CommonExamples.Player2
