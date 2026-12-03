@@ -25,3 +25,4 @@ project/metals.sbt
 javacore.*
 hs_err_pid*.log
 saved-games
+.DS_Store
