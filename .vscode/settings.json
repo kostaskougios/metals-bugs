@@ -1,0 +1,7 @@
+{
+  "files.watcherExclude": {
+    "**/target/**": true
+  },
+  "metals.serverVersion": "2.0.0-RC1"
+
+}

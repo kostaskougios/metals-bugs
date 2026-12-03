@@ -20,7 +20,7 @@ src_generated
 .metals
 .bloop
 project/metals.sbt
-.vscode
+.vscode/mcp.json
 *.dmp
 javacore.*
 hs_err_pid*.log
